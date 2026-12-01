@@ -1,3 +1,4 @@
+export type { CreatePersonalizeVideoSharePersonalizeVideoShareRunIdPostRequest } from "./CreatePersonalizeVideoSharePersonalizeVideoShareRunIdPostRequest.js";
 export type { DubbedOutputInAltFormatRequestPayload } from "./DubbedOutputInAltFormatRequestPayload.js";
 export type { EndToEndDubbingRequestPayload } from "./EndToEndDubbingRequestPayload.js";
 export type { GetDubbedOutputInAltFormatStatusDubAltFormatTaskIdGetRequest } from "./GetDubbedOutputInAltFormatStatusDubAltFormatTaskIdGetRequest.js";
@@ -5,5 +6,9 @@ export type { GetDubbedRunInfoDubResultRunIdGetRequest } from "./GetDubbedRunInf
 export type { GetDubbedRunTranscriptTranscriptRunIdLanguageGetRequest } from "./GetDubbedRunTranscriptTranscriptRunIdLanguageGetRequest.js";
 export type { GetDubbingRunsResultsDubbingResultsPostRequest } from "./GetDubbingRunsResultsDubbingResultsPostRequest.js";
 export type { GetEndToEndDubbingStatusDubTaskIdGetRequest } from "./GetEndToEndDubbingStatusDubTaskIdGetRequest.js";
+export type { GetPersonalizeVideoResultPersonalizeVideoResultRunIdGetRequest } from "./GetPersonalizeVideoResultPersonalizeVideoResultRunIdGetRequest.js";
+export type { GetPersonalizeVideoStatusPersonalizeVideoTaskIdGetRequest } from "./GetPersonalizeVideoStatusPersonalizeVideoTaskIdGetRequest.js";
+export type { ListPersonalizeVideoRunsPersonalizeVideoRunsGetRequest } from "./ListPersonalizeVideoRunsPersonalizeVideoRunsGetRequest.js";
+export type { PersonalizeVideoRequestPayload } from "./PersonalizeVideoRequestPayload.js";
 export type { PollDiscordDubTaskDiscordDubTaskIdGetRequest } from "./PollDiscordDubTaskDiscordDubTaskIdGetRequest.js";
 export type { PollTwitterDubTaskTwitterDubTaskIdGetRequest } from "./PollTwitterDubTaskTwitterDubTaskIdGetRequest.js";

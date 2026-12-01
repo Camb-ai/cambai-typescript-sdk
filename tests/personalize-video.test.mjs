@@ -28,7 +28,7 @@ function mockClient(status = 200, responseBody = { task_id: "task-1" }) {
 
 test("create sends only the given fields with the api key", async () => {
     const { client, requests } = mockClient();
-    const created = await client.personalizeVideo.createPersonalizeVideo({ video_url: VIDEO, prompt: PROMPT });
+    const created = await client.dub.createPersonalizeVideo({ video_url: VIDEO, prompt: PROMPT });
     assert.equal(created.task_id, "task-1");
     assert.equal(requests.length, 1);
     assert.equal(requests[0].init.method, "POST");
@@ -39,13 +39,13 @@ test("create sends only the given fields with the api key", async () => {
 
 test("create sends a file_id upload", async () => {
     const { client, requests } = mockClient();
-    await client.personalizeVideo.createPersonalizeVideo({ file_id: "f-1", prompt: PROMPT });
+    await client.dub.createPersonalizeVideo({ file_id: "f-1", prompt: PROMPT });
     assert.deepEqual(requests[0].body, { file_id: "f-1", prompt: PROMPT });
 });
 
 test("create forwards the optional fields", async () => {
     const { client, requests } = mockClient();
-    await client.personalizeVideo.createPersonalizeVideo({
+    await client.dub.createPersonalizeVideo({
         video_url: VIDEO,
         prompt: PROMPT,
         keep_music: false,
@@ -63,13 +63,13 @@ test("create forwards the optional fields", async () => {
 
 test("status and result hit their paths", async () => {
     const status = mockClient(200, { status: "SUCCESS", run_id: 42 });
-    const polled = await status.client.personalizeVideo.getPersonalizeVideoStatus({ task_id: "task 1" });
+    const polled = await status.client.dub.getPersonalizeVideoStatus({ task_id: "task 1" });
     assert.equal(status.requests[0].init.method, "GET");
     assert.ok(status.requests[0].url.endsWith("/personalize-video/task%201"));
     assert.deepEqual(polled, { status: "SUCCESS", run_id: 42 });
 
     const result = mockClient(200, RESULT);
-    const fetched = await result.client.personalizeVideo.getPersonalizeVideoResult({ run_id: 42 });
+    const fetched = await result.client.dub.getPersonalizeVideoResult({ run_id: 42 });
     assert.ok(result.requests[0].url.endsWith("/personalize-video-result/42"));
     assert.equal(result.requests[0].init.body, undefined);
     assert.deepEqual(fetched, RESULT);
@@ -80,7 +80,7 @@ test("validation errors raise UnprocessableEntityError", async () => {
         detail: [{ loc: ["body", "prompt"], msg: "too short", type: "value_error" }],
     });
     await assert.rejects(
-        client.personalizeVideo.createPersonalizeVideo({ video_url: VIDEO, prompt: "" }),
+        client.dub.createPersonalizeVideo({ video_url: VIDEO, prompt: "" }),
         CambApi.UnprocessableEntityError,
     );
 });
@@ -89,13 +89,13 @@ test("list sends only the given query parameters", async () => {
     const { client, requests } = mockClient(200, {
         runs: [{ run_id: 1, title: "Kids cut", status: "completed", progress_pct: 100, stage: "completed" }],
     });
-    const { runs } = await client.personalizeVideo.listPersonalizeVideoRuns({ limit: 5 });
+    const { runs } = await client.dub.listPersonalizeVideoRuns({ limit: 5 });
     assert.equal(requests[0].init.method, "GET");
     assert.ok(requests[0].url.endsWith("/personalize-video-runs?limit=5"));
     assert.equal(runs[0].run_id, 1);
 
     const all = mockClient(200, { runs: [] });
-    await all.client.personalizeVideo.listPersonalizeVideoRuns();
+    await all.client.dub.listPersonalizeVideoRuns();
     assert.ok(all.requests[0].url.endsWith("/personalize-video-runs"));
 });
 
@@ -104,7 +104,7 @@ test("share posts to the run", async () => {
         share_token: "abcd1234",
         share_url: "https://client.camb.ai/share/abcd1234",
     });
-    const share = await client.personalizeVideo.createPersonalizeVideoShare({ run_id: 42 });
+    const share = await client.dub.createPersonalizeVideoShare({ run_id: 42 });
     assert.equal(requests[0].init.method, "POST");
     assert.ok(requests[0].url.endsWith("/personalize-video-share/42"));
     assert.equal(requests[0].init.body, undefined);
@@ -113,7 +113,7 @@ test("share posts to the run", async () => {
 
 test("raw responses expose the http response", async () => {
     const { client } = mockClient(200, RESULT);
-    const raw = await client.personalizeVideo.getPersonalizeVideoResult({ run_id: 42 }).withRawResponse();
+    const raw = await client.dub.getPersonalizeVideoResult({ run_id: 42 }).withRawResponse();
     assert.equal(raw.rawResponse.status, 200);
     assert.equal(raw.data.audio_url, RESULT.audio_url);
 });
