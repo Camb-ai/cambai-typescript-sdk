@@ -38,6 +38,7 @@ export * from "./LanguagePydanticModel.js";
 export * from "./Languages.js";
 export * from "./OrchestratorPipelineCallResult.js";
 export * from "./OrchestratorPipelineResult.js";
+export * from "./PersonalizeVideoResult.js";
 export * from "./OutputFormat.js";
 export * from "./OverdubConfig.js";
 export * from "./ProjectDetails.js";

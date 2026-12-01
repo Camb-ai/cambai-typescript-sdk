@@ -22,6 +22,7 @@ The official TypeScript SDK for interacting with Camb AI's powerful voice and au
 - **Soundscapes from Text**: Generate ambient audio and sound effects from textual descriptions.
 - **Transcripts & Subtitles**: Create async transcription/subtitle jobs and export TXT, SRT, or VTT results as raw data or files.
 - **Image Translation**: Localize images and PDFs into any language, with fine-tuning for individual text regions.
+- **Video Personalization**: Re-tell a video for a specific audience, re-voiced in the original speakers' voices.
 - **Live Transcription**: Stream microphone (browser or Node) or file audio over a WebSocket and receive cumulative interim transcripts, word-level timing, and typed events.
 - **Realtime Speech-to-Speech Translation**: Stream speech over a WebSocket and receive the translation as live text and synthesized speech.
 - Access to voice cloning, translation, and more (refer to full API documentation).
@@ -564,6 +565,29 @@ list and configuration, see the
 [Realtime Speech Translation tutorial](https://docs.camb.ai/tutorials/realtime-translation-with-sdk)
 and the [WebSocket API reference](https://docs.camb.ai/api-reference/websockets/realtime).
 
+### 9. Video Personalization
+
+Re-tell a video for a specific audience: the same facts, speakers and timing, phrased for the people you name in the prompt.
+
+```javascript
+const created = await client.personalizeVideo.createPersonalizeVideo({
+  video_url: "https://example.com/explainer.mp4",
+  prompt: "Explain this to ten-year-olds",
+});
+
+let status;
+while (true) {
+  status = await client.personalizeVideo.getPersonalizeVideoStatus({ task_id: created.task_id });
+  if (status.status === "SUCCESS") break;
+  await new Promise((resolve) => setTimeout(resolve, 10000));
+}
+
+const result = await client.personalizeVideo.getPersonalizeVideoResult({ run_id: status.run_id });
+console.log(result.video_url);
+```
+
+See [`examples/personalize-video.js`](examples/personalize-video.js) for a complete example.
+
 ## ⚙️ Advanced Usage & Other Features
 
 The Camb AI SDK offers a wide range of capabilities beyond these examples, including:
@@ -608,6 +632,7 @@ Check out the `examples/` directory for complete, runnable examples:
 - `transcription.js` - Async transcription with formatting options and TXT/SRT/VTT exports
 - `subtitles.js` - Subtitle job creation, polling, and language-specific TXT/SRT/VTT exports
 - `image-translation.js` - Translate an image, fine-tune a region, and download the results
+- `personalize-video.js` - Personalize a video for an audience and download the result
 - `baseten-provider.js` - Using custom hosting providers
 - `live-transcription-microphone.js` - Stream microphone audio over the WebSocket (uses `node-record-lpcm16`)
 - `live-transcription-file.js` - Stream a local WAV at real-time pace (no audio device required)
