@@ -37,6 +37,12 @@ test("create sends only the given fields with the api key", async () => {
     assert.equal(new Headers(requests[0].init.headers).get("x-api-key"), "test-key");
 });
 
+test("create sends a file_id upload", async () => {
+    const { client, requests } = mockClient();
+    await client.personalizeVideo.createPersonalizeVideo({ file_id: "f-1", prompt: PROMPT });
+    assert.deepEqual(requests[0].body, { file_id: "f-1", prompt: PROMPT });
+});
+
 test("create forwards the optional fields", async () => {
     const { client, requests } = mockClient();
     await client.personalizeVideo.createPersonalizeVideo({
