@@ -584,6 +584,12 @@ while (true) {
 
 const result = await client.personalizeVideo.getPersonalizeVideoResult({ run_id: status.run_id });
 console.log(result.video_url);
+
+const share = await client.personalizeVideo.createPersonalizeVideoShare({ run_id: status.run_id });
+console.log(share.share_url);
+
+const { runs } = await client.personalizeVideo.listPersonalizeVideoRuns({ limit: 20 });
+for (const run of runs) console.log(run.run_id, run.status, run.progress_pct, run.title);
 ```
 
 See [`examples/personalize-video.js`](examples/personalize-video.js) for a complete example.

@@ -79,6 +79,32 @@ test("validation errors raise UnprocessableEntityError", async () => {
     );
 });
 
+test("list sends only the given query parameters", async () => {
+    const { client, requests } = mockClient(200, {
+        runs: [{ run_id: 1, title: "Kids cut", status: "completed", progress_pct: 100, stage: "completed" }],
+    });
+    const { runs } = await client.personalizeVideo.listPersonalizeVideoRuns({ limit: 5 });
+    assert.equal(requests[0].init.method, "GET");
+    assert.ok(requests[0].url.endsWith("/personalize-video-runs?limit=5"));
+    assert.equal(runs[0].run_id, 1);
+
+    const all = mockClient(200, { runs: [] });
+    await all.client.personalizeVideo.listPersonalizeVideoRuns();
+    assert.ok(all.requests[0].url.endsWith("/personalize-video-runs"));
+});
+
+test("share posts to the run", async () => {
+    const { client, requests } = mockClient(200, {
+        share_token: "abcd1234",
+        share_url: "https://client.camb.ai/share/abcd1234",
+    });
+    const share = await client.personalizeVideo.createPersonalizeVideoShare({ run_id: 42 });
+    assert.equal(requests[0].init.method, "POST");
+    assert.ok(requests[0].url.endsWith("/personalize-video-share/42"));
+    assert.equal(requests[0].init.body, undefined);
+    assert.equal(share.share_url, "https://client.camb.ai/share/abcd1234");
+});
+
 test("raw responses expose the http response", async () => {
     const { client } = mockClient(200, RESULT);
     const raw = await client.personalizeVideo.getPersonalizeVideoResult({ run_id: 42 }).withRawResponse();

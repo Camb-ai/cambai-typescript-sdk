@@ -52,11 +52,38 @@ export class PersonalizeVideoClient {
         );
     }
 
+    public listPersonalizeVideoRuns(
+        request: CambApi.ListPersonalizeVideoRunsPersonalizeVideoRunsGetRequest = {},
+        requestOptions?: PersonalizeVideoClient.RequestOptions,
+    ): core.HttpResponsePromise<CambApi.PersonalizeVideoRunsOut> {
+        const query: Record<string, string> = {};
+        if (request.limit !== undefined) query.limit = request.limit.toString();
+        if (request.offset !== undefined) query.offset = request.offset.toString();
+        return core.HttpResponsePromise.fromPromise(
+            this.__request("personalize-video-runs", "GET", undefined, requestOptions, query),
+        );
+    }
+
+    public createPersonalizeVideoShare(
+        request: CambApi.CreatePersonalizeVideoSharePersonalizeVideoShareRunIdPostRequest,
+        requestOptions?: PersonalizeVideoClient.RequestOptions,
+    ): core.HttpResponsePromise<CambApi.PersonalizeVideoShareOut> {
+        return core.HttpResponsePromise.fromPromise(
+            this.__request(
+                `personalize-video-share/${core.url.encodePathParam(request.run_id)}`,
+                "POST",
+                undefined,
+                requestOptions,
+            ),
+        );
+    }
+
     private async __request<T>(
         path: string,
         method: "GET" | "POST",
         body: unknown,
         requestOptions?: PersonalizeVideoClient.RequestOptions,
+        query: Record<string, string> = {},
     ): Promise<core.WithRawResponse<T>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -74,7 +101,7 @@ export class PersonalizeVideoClient {
             method,
             headers: _headers,
             ...(body === undefined ? {} : { contentType: "application/json", requestType: "json", body }),
-            queryParameters: { ...requestOptions?.queryParams },
+            queryParameters: { ...query, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 300) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
