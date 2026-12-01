@@ -570,25 +570,25 @@ and the [WebSocket API reference](https://docs.camb.ai/api-reference/websockets/
 Re-tell a video for a specific audience: the same facts, speakers and timing, phrased for the people you name in the prompt.
 
 ```javascript
-const created = await client.dub.createPersonalizeVideo({
+const created = await client.personalize.createVideo({
   video_url: "https://example.com/explainer.mp4",
   prompt: "Explain this to ten-year-olds",
 });
 
 let status;
 while (true) {
-  status = await client.dub.getPersonalizeVideoStatus({ task_id: created.task_id });
+  status = await client.personalize.getStatus({ task_id: created.task_id });
   if (status.status === "SUCCESS") break;
   await new Promise((resolve) => setTimeout(resolve, 10000));
 }
 
-const result = await client.dub.getPersonalizeVideoResult({ run_id: status.run_id });
+const result = await client.personalize.getResult({ run_id: status.run_id });
 console.log(result.video_url);
 
-const share = await client.dub.createPersonalizeVideoShare({ run_id: status.run_id });
+const share = await client.personalize.shareVideo({ run_id: status.run_id });
 console.log(share.share_url);
 
-const { runs } = await client.dub.listPersonalizeVideoRuns({ limit: 20 });
+const { runs } = await client.personalize.listRuns({ limit: 20 });
 for (const run of runs) console.log(run.run_id, run.status, run.progress_pct, run.title);
 ```
 

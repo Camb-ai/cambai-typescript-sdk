@@ -9,6 +9,7 @@ import { DubClient } from "./api/resources/dub/client/Client.js";
 import { FoldersClient } from "./api/resources/folders/client/Client.js";
 import { ImageTranslationClient } from "./api/resources/imageTranslation/client/Client.js";
 import { LanguagesClient } from "./api/resources/languages/client/Client.js";
+import { PersonalizeClient } from "./api/resources/personalize/client/Client.js";
 import { ProjectSetupClient } from "./api/resources/projectSetup/client/Client.js";
 import { StoryClient } from "./api/resources/story/client/Client.js";
 import { StreamingClient } from "./api/resources/streaming/client/Client.js";
@@ -42,6 +43,7 @@ export class CambClient {
     protected _folders: FoldersClient | undefined;
     protected _imageTranslation: ImageTranslationClient | undefined;
     protected _languages: LanguagesClient | undefined;
+    protected _personalize: PersonalizeClient | undefined;
     protected _story: StoryClient | undefined;
     protected _translatedStory: TranslatedStoryClient | undefined;
     protected _textToAudio: TextToAudioClient | undefined;
@@ -81,6 +83,10 @@ export class CambClient {
 
     public get languages(): LanguagesClient {
         return (this._languages ??= new LanguagesClient(this._options));
+    }
+
+    public get personalize(): PersonalizeClient {
+        return (this._personalize ??= new PersonalizeClient(this._options));
     }
 
     public get story(): StoryClient {

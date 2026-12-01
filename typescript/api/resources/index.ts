@@ -13,6 +13,8 @@ export * from "./imageTranslation/client/requests/index.js";
 export * as imageTranslation from "./imageTranslation/index.js";
 export * from "./languages/client/requests/index.js";
 export * as languages from "./languages/index.js";
+export * from "./personalize/client/requests/index.js";
+export * as personalize from "./personalize/index.js";
 export * from "./projectSetup/client/requests/index.js";
 export * as projectSetup from "./projectSetup/index.js";
 export * from "./story/client/requests/index.js";
