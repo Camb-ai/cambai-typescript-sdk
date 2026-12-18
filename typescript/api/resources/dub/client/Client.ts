@@ -23,6 +23,10 @@ export class DubClient {
     }
 
     /**
+     * Set `mode` to `agentic` and optionally add `prompt` for agent-directed dubbing.
+     * Agentic mode requires `target_language` or `target_languages`; omitted fields are not sent.
+     * Poll the returned `agent_` task ID with getEndToEndDubbingStatus until completion.
+     *
      * @param {CambApi.EndToEndDubbingRequestPayload} request
      * @param {DubClient.RequestOptions} requestOptions - Request-specific configuration.
      *

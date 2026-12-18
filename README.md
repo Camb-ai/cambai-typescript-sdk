@@ -285,6 +285,38 @@ while (true) {
 }
 ```
 
+#### Agentic dubbing
+
+Pass `mode: "agentic"` to let the dubbing agent translate, voice, review its takes
+and render. `prompt` adds direction without replacing the target language:
+
+```javascript
+const created = await client.dub.endToEndDubbing({
+  video_url: "your_accessible_video_url",
+  source_language: CambApi.Languages.EN_US,
+  target_languages: [54],
+  mode: "agentic",
+  prompt: "Keep the tone formal. Preserve names.",
+});
+```
+
+Provide `target_language` or `target_languages`; the API returns HTTP 400 if both
+are missing in agentic mode. All other existing options keep their meaning.
+Omitting `mode` or passing `"standard"` keeps the existing pipeline. `prompt` is
+ignored in standard mode. Omitted `mode` and `prompt` are not sent.
+
+The response still contains `task_id`, with an `agent_` prefix for agentic work.
+Poll `client.dub.getEndToEndDubbingStatus({ task_id: created.task_id })` until
+`SUCCESS` or `ERROR`. Agentic dubs can take minutes even for short clips. `run_id`
+appears after run creation; fetch `client.dub.getDubbedRunInfo({ run_id: status.run_id })`
+only on success. An error's `message` can be an object containing `side`, `detail`
+and `agent` status, rather than a string. See
+[agentic-dubbing.js](examples/agentic-dubbing.js) for the complete create, poll and
+result flow.
+
+Backend production rollout is pending. Use only an environment with agentic
+support until it reaches production.
+
 #### Use your own SRT transcript or translation
 
 Read SRT files as UTF-8 and pass their contents when creating a dub:
