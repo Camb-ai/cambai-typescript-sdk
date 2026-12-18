@@ -314,9 +314,6 @@ and `agent` status, rather than a string. See
 [agentic-dubbing.js](examples/agentic-dubbing.js) for the complete create, poll and
 result flow.
 
-Backend production rollout is pending. Use only an environment with agentic
-support until it reaches production.
-
 #### Use your own SRT transcript or translation
 
 Read SRT files as UTF-8 and pass their contents when creating a dub:
