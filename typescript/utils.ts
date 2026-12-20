@@ -15,7 +15,7 @@ import * as fs from 'node:fs';
  * const response = await client.textToSpeech.tts({
  *   text: 'Hello world',
  *   language: 'en-us',
- *   speech_model: 'mars-8.1-flash-beta',
+ *   speech_model: 'mars-8.1-flash',
  *   voice_id: 20303
  * });
  * 

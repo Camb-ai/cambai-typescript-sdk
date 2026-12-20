@@ -14,9 +14,9 @@ export interface CreateStreamTtsRequestPayload {
     text: string;
     language: CreateStreamTtsRequestPayload.Language;
     voice_id: number;
-    /** Speech model to use (defaults to `"mars-pro"` on the server; `"mars-8.1-flash-beta"` is recommended for low latency). */
+    /** Speech model to use (defaults to `"mars-pro"` on the server; `"mars-8.1-flash"` is recommended for low latency). */
     speech_model?: CreateStreamTtsRequestPayload.SpeechModel;
-    /** Style, tone, pronunciation, or delivery guidance. Supported with `mars-x-instruct` and `mars-instruct`. */
+    /** Style, tone, pronunciation, or delivery guidance. Supported with `mars-x-instruct` (and deprecated `mars-instruct`). */
     user_instructions?: string | null;
     enhance_named_entities_pronunciation?: boolean;
     output_configuration?: CambApi.StreamTtsOutputConfiguration;
@@ -91,18 +91,17 @@ export namespace CreateStreamTtsRequestPayload {
     } as const;
     export type Language = (typeof Language)[keyof typeof Language];
     export const SpeechModel = {
-        Mars81FlashBeta: "mars-8.1-flash-beta",
-        Mars81ProBeta: "mars-8.1-pro-beta",
+        Mars81Flash: "mars-8.1-flash",
+        Mars81Pro: "mars-8.1-pro",
         MarsXInstruct: "mars-x-instruct",
-        Mars81FlashReader: "mars-8.1-flash-reader",
         MarsPro: "mars-pro",
-        MarsInstruct: "mars-instruct",
         MarsXBInstruct: "mars-x.b-instruct",
-        Mars81Flash: "mars-81-flash",
         Mars81: "mars-81",
-        /** Workspace-gated preview model. Requires `allow_mars_omni` to be enabled for the workspace. */
+        /** Workspace-gated preview (requires workspace access). */
         MarsOmni: "mars-omni",
-        /** @deprecated Use `Mars81FlashBeta` (`"mars-8.1-flash-beta"`) instead. */
+        /** @deprecated Use MarsXInstruct ("mars-x-instruct") instead. */
+        MarsInstruct: "mars-instruct",
+        /** @deprecated Use Mars81Flash ("mars-8.1-flash") instead. */
         MarsFlash: "mars-flash",
         /** @deprecated No longer accepted by the streaming TTS API (returns HTTP 422). */
         Auto: "auto",

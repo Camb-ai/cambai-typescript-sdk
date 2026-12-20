@@ -36,16 +36,14 @@ function mockBinaryClient() {
 
 test("SpeechModel exposes all canonical backend-accepted models in order", () => {
     const expectedActiveAndDeprecated = [
-        ["Mars81FlashBeta", "mars-8.1-flash-beta"],
-        ["Mars81ProBeta", "mars-8.1-pro-beta"],
+        ["Mars81Flash", "mars-8.1-flash"],
+        ["Mars81Pro", "mars-8.1-pro"],
         ["MarsXInstruct", "mars-x-instruct"],
-        ["Mars81FlashReader", "mars-8.1-flash-reader"],
         ["MarsPro", "mars-pro"],
-        ["MarsInstruct", "mars-instruct"],
         ["MarsXBInstruct", "mars-x.b-instruct"],
-        ["Mars81Flash", "mars-81-flash"],
         ["Mars81", "mars-81"],
         ["MarsOmni", "mars-omni"],
+        ["MarsInstruct", "mars-instruct"],
         ["MarsFlash", "mars-flash"],
     ];
 
@@ -53,8 +51,8 @@ test("SpeechModel exposes all canonical backend-accepted models in order", () =>
         assert.equal(SpeechModel[key], value);
     }
 
-    // Canonical order: active public models first, secondary/gated next, deprecated MarsFlash after,
-    // and legacy compatibility keys at the very end.
+    // Canonical order: active public models first, secondary/gated next, deprecated MarsInstruct
+    // and MarsFlash after, and legacy compatibility keys at the very end.
     const entries = Object.entries(SpeechModel);
     assert.deepEqual(entries.slice(0, expectedActiveAndDeprecated.length), expectedActiveAndDeprecated);
     assert.deepEqual(
@@ -70,17 +68,23 @@ test("SpeechModel exposes all canonical backend-accepted models in order", () =>
     );
 });
 
+test("SpeechModel excludes beta and reader variants", () => {
+    const keys = Object.keys(SpeechModel);
+    const values = Object.values(SpeechModel);
+    assert.equal(keys.some((k) => /beta|reader/i.test(k)), false);
+    assert.equal(values.some((v) => /beta|reader/i.test(v)), false);
+    assert.equal(values.includes("mars-81-flash"), false);
+});
+
 for (const speechModel of [
-    SpeechModel.Mars81FlashBeta,
-    SpeechModel.Mars81ProBeta,
-    SpeechModel.MarsXInstruct,
-    SpeechModel.Mars81FlashReader,
-    SpeechModel.MarsPro,
-    SpeechModel.MarsInstruct,
-    SpeechModel.MarsXBInstruct,
     SpeechModel.Mars81Flash,
+    SpeechModel.Mars81Pro,
+    SpeechModel.MarsXInstruct,
+    SpeechModel.MarsPro,
+    SpeechModel.MarsXBInstruct,
     SpeechModel.Mars81,
     SpeechModel.MarsOmni,
+    SpeechModel.MarsInstruct,
     SpeechModel.MarsFlash,
 ]) {
     test(`textToSpeech.tts serializes speech_model=${speechModel}`, async () => {
@@ -139,13 +143,13 @@ for (const raw of [false, true]) {
         const { client, requests } = mockJsonClient({ task_id: "task-2" });
         const pending = client.dub.endToEndDubbing({
             ...dubBase,
-            speech_model: SpeechModel.Mars81FlashBeta,
+            speech_model: SpeechModel.Mars81Flash,
         });
         const result = raw ? (await pending.withRawResponse()).data : await pending;
         assert.equal(result.task_id, "task-2");
         assert.equal(requests.length, 1);
         const body = JSON.parse(requests[0].init.body);
-        assert.equal(body.speech_model, "mars-8.1-flash-beta");
+        assert.equal(body.speech_model, "mars-8.1-flash");
     });
 
     test(`dub.endToEndDubbing (${raw ? "raw" : "normal"}): sends speech_model in agentic mode`, async () => {

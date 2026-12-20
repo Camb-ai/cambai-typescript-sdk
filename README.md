@@ -58,13 +58,12 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Model Name | Sample Rate | Locales | Description |
 | :--------- | :---------- | :------ | :---------- |
-| **`mars-8.1-flash-beta`** | **48 kHz** | **314** | **Recommended low-latency Flash model (Beta).** Fastest MARS 8.1 model with improved pronunciation, prosody, and accent coverage; supports inline CMU English phonemes and non-verbal tags (`[laughter]`, `[sigh]`, etc.); `apply_enhancement` defaults to `false`. |
-| **`mars-8.1-pro-beta`** | **48 kHz** | **314** | **Latest high-fidelity Pro model (Beta).** Best overall MARS 8.1 fidelity, expressiveness with high-pitch references, and widest accent coverage; supports inline CMU phonemes and non-verbal tags; `apply_enhancement` defaults to `true`. |
-| **`mars-x-instruct`** | **24 kHz** | **145** | **Latest instruction-guided model (Beta).** Primary Studio instruct model supporting `user_instructions` for style, tone, and delivery control, plus `inference_options`. |
-| **`mars-8.1-flash-reader`** | **48 kHz** | **100** | **Streaming Flash reader model.** Designed for reading and long-form narration with word-level timestamps (ID3 tags in ADTS), spoken math, and markup; `apply_enhancement` defaults to `false`. |
-| **`mars-pro`** | **48 kHz** | **33** | **Production GA model.** High-fidelity, balanced MARS 8 speech synthesis for long-form content and dubbing (API default when `speech_model` is omitted on `POST /apis/tts-stream`). |
-| **`mars-instruct`** | **22.05 kHz** | **145** | **Production GA instruct model.** Optimized for `user_instructions` and inline expressive delivery tags (`[angry]`, `<break time="500ms"/>`); supports Haryanvi (`bgc-in`) and Bhojpuri (`bho-in`). |
-| **`mars-flash`** *(Deprecated)* | **22.05 kHz** (up to 48 kHz) | **33** | **Deprecated — use `mars-8.1-flash-beta` instead.** Legacy low-latency MARS 8 model retained for backward compatibility. |
+| **`mars-8.1-flash`** | **48 kHz** | **314** | Recommended low-latency Flash model (fastest MARS 8.1; inline CMU phonemes & non-verbal tags). |
+| **`mars-8.1-pro`** | **48 kHz** | **314** | High-fidelity Pro model (best overall quality, expressiveness, and widest accent coverage; inline CMU phonemes & non-verbal tags). |
+| **`mars-x-instruct`** | **24 kHz** | **145** | Latest instruction-guided model supporting `user_instructions` for style, tone, and delivery control. |
+| **`mars-pro`** | **48 kHz** | **33** | Production GA MARS 8 model for long-form content and dubbing (API default when `speech_model` is omitted). |
+| **`mars-instruct`** *(Deprecated)* | **22.05 kHz** | **145** | Deprecated — use `mars-x-instruct` instead. Legacy MARS 8 instruct model retained for backward compatibility. |
+| **`mars-flash`** *(Deprecated)* | **22.05 kHz** (up to 48 kHz) | **33** | Deprecated — use `mars-8.1-flash` instead. Legacy low-latency MARS 8 model retained for backward compatibility. |
 
 #### TTS request options
 
@@ -72,11 +71,11 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Option | Description |
 | :----- | :---------- |
-| `text` | Text to synthesize. Supports inline CMU English phonemes and non-verbal tags (`[laughter]`, `[sigh]`) on MARS 8.1 models, or inline expressive delivery tags on `mars-instruct`. |
+| `text` | Text to synthesize. Supports inline CMU English phonemes and non-verbal tags (`[laughter]`, `[sigh]`) on MARS 8.1 models. |
 | `language` | BCP-47 locale such as `CambApi.CreateStreamTtsRequestPayload.Language.EnUs` (`"en-us"`). |
 | `voice_id` | Voice profile ID from `client.voiceCloning.listVoices()`. |
-| `speech_model` | Model to use, such as `mars-8.1-flash-beta` (recommended), `mars-8.1-pro-beta`, `mars-x-instruct`, `mars-8.1-flash-reader`, `mars-pro` (API default when omitted), or `mars-instruct` (legacy `mars-flash` is deprecated). |
-| `user_instructions` | Adds style, tone, pronunciation, or delivery guidance for the request. Supported with `mars-x-instruct` and `mars-instruct`. |
+| `speech_model` | Model to use: `mars-8.1-flash` (recommended), `mars-8.1-pro`, `mars-x-instruct`, or `mars-pro` (API default when omitted). Legacy `mars-instruct` and `mars-flash` are deprecated. |
+| `user_instructions` | Adds style, tone, pronunciation, or delivery guidance for the request. Supported with `mars-x-instruct` (and deprecated `mars-instruct`). |
 | `output_configuration` | Output settings such as audio `format`, `duration`, and `apply_enhancement`. |
 | `voice_settings` | Voice behavior controls such as `enhance_reference_audio_quality`, `maintain_source_accent`, and `apply_ref_loudness_norm`. |
 | `inference_options` | Advanced generation controls (`stability`, `temperature`, `inference_steps`, `speaker_similarity`, etc.) for supported models. |
@@ -108,7 +107,7 @@ const response = await client.textToSpeech.tts({
   voice_id: 20303, // Example voice ID, get from client.voiceCloning.listVoices()
   language: CambApi.CreateStreamTtsRequestPayload.Language.EnUs,
   speech_model:
-    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81FlashBeta, // options: mars-8.1-flash-beta, mars-8.1-pro-beta, mars-x-instruct, mars-8.1-flash-reader, mars-pro, mars-instruct (deprecated: mars-flash)
+    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash, // options: mars-8.1-flash, mars-8.1-pro, mars-x-instruct, mars-pro
   output_configuration: {
     format: "wav",
   },
@@ -120,14 +119,14 @@ console.log("Success! Audio saved to tts_output.wav");
 
 #### b) Using MARS 8.1 Flash (Low Latency)
 
-For applications requiring fast, low-latency responses, use `mars-8.1-flash-beta` (48 kHz, 314 locales). Legacy `mars-flash` is deprecated in favor of `mars-8.1-flash-beta`.
+For applications requiring fast, low-latency responses, use `mars-8.1-flash` (48 kHz, 314 locales). Legacy `mars-flash` is deprecated in favor of `mars-8.1-flash`.
 
 ```javascript
 const response = await client.textToSpeech.tts({
   text: "Hey! I can respond much faster.",
   language: CambApi.CreateStreamTtsRequestPayload.Language.EnUs,
   speech_model:
-    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81FlashBeta,
+    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash,
   voice_id: 20303,
   output_configuration: {
     format: "wav",
@@ -167,7 +166,7 @@ const response = await client.dub.endToEndDubbing({
   source_language: CambApi.Languages.EN_US, // Check client.languages.getSourceLanguages()
   target_language: CambApi.Languages.HI_IN, // Example target language
   transcription_mode: "fast", // fast (default) or slow for a more thorough transcription pass
-  // Optional: speech_model: CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81FlashBeta,
+  // Optional: speech_model: CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash,
 });
 
 const taskId = response.task_id;
@@ -619,7 +618,7 @@ const response: AsyncIterable<Uint8Array> = await client.textToSpeech.tts({
   text: "Hello world",
   language: CambApi.CreateStreamTtsRequestPayload.Language.EnUs,
   speech_model:
-    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81FlashBeta,
+    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash,
   voice_id: 20303,
 });
 ```
@@ -685,7 +684,7 @@ async function main() {
       text: "Hello World and my dear friends",
       language: CambApi.CreateStreamTtsRequestPayload.Language.EnUs,
       speech_model:
-        CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81FlashBeta,
+        CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash,
       voice_id: 1, // Required but ignored when using custom hosting provider
       additional_body_parameters: {
         reference_audio: referenceAudio,

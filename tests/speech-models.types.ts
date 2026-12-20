@@ -3,29 +3,36 @@ import { CambApi, CambClient } from "../dist/index.js";
 const { SpeechModel, Language } = CambApi.CreateStreamTtsRequestPayload;
 
 const validTtsModels: CambApi.CreateStreamTtsRequestPayload.SpeechModel[] = [
-    SpeechModel.Mars81FlashBeta,
-    SpeechModel.Mars81ProBeta,
-    SpeechModel.MarsXInstruct,
-    SpeechModel.Mars81FlashReader,
-    SpeechModel.MarsPro,
-    SpeechModel.MarsInstruct,
-    SpeechModel.MarsXBInstruct,
     SpeechModel.Mars81Flash,
+    SpeechModel.Mars81Pro,
+    SpeechModel.MarsXInstruct,
+    SpeechModel.MarsPro,
+    SpeechModel.MarsXBInstruct,
     SpeechModel.Mars81,
     SpeechModel.MarsOmni,
+    SpeechModel.MarsInstruct,
     SpeechModel.MarsFlash,
-    "mars-8.1-flash-beta",
-    "mars-8.1-pro-beta",
+    "mars-8.1-flash",
+    "mars-8.1-pro",
     "mars-x-instruct",
-    "mars-8.1-flash-reader",
     "mars-pro",
-    "mars-instruct",
     "mars-x.b-instruct",
-    "mars-81-flash",
     "mars-81",
     "mars-omni",
+    "mars-instruct",
     "mars-flash",
 ];
+
+type AssertNever<T extends never> = T;
+type _noBetaModelValues = AssertNever<
+    Extract<CambApi.CreateStreamTtsRequestPayload.SpeechModel, `${string}beta${string}`>
+>;
+type _noReaderModelValues = AssertNever<
+    Extract<CambApi.CreateStreamTtsRequestPayload.SpeechModel, `${string}reader${string}`>
+>;
+type _noBetaModelKeys = AssertNever<Extract<keyof typeof SpeechModel, `${string}Beta${string}`>>;
+type _noReaderModelKeys = AssertNever<Extract<keyof typeof SpeechModel, `${string}Reader${string}`>>;
+type _noDotless81Flash = AssertNever<Extract<CambApi.CreateStreamTtsRequestPayload.SpeechModel, "mars-81-flash">>;
 
 const ttsRequest: CambApi.CreateStreamTtsRequestPayload = {
     text: "Hello from Camb AI",
@@ -46,7 +53,7 @@ const dubWithModel: CambApi.EndToEndDubbingRequestPayload = {
     video_url: "https://example.com/video.mp4",
     source_language: CambApi.Languages.EN_US,
     target_languages: [CambApi.Languages.ES_ES],
-    speech_model: SpeechModel.Mars81FlashBeta,
+    speech_model: SpeechModel.Mars81Flash,
 };
 
 const agenticDubWithModel: CambApi.EndToEndDubbingRequestPayload = {
