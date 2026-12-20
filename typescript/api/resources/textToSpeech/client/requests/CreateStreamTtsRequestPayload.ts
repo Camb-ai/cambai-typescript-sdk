@@ -14,7 +14,9 @@ export interface CreateStreamTtsRequestPayload {
     text: string;
     language: CreateStreamTtsRequestPayload.Language;
     voice_id: number;
+    /** Speech model to use (defaults to `"mars-pro"` on the server; `"mars-8.1-flash-beta"` is recommended for low latency). */
     speech_model?: CreateStreamTtsRequestPayload.SpeechModel;
+    /** Style, tone, pronunciation, or delivery guidance. Supported with `mars-x-instruct` and `mars-instruct`. */
     user_instructions?: string | null;
     enhance_named_entities_pronunciation?: boolean;
     output_configuration?: CambApi.StreamTtsOutputConfiguration;
@@ -89,17 +91,31 @@ export namespace CreateStreamTtsRequestPayload {
     } as const;
     export type Language = (typeof Language)[keyof typeof Language];
     export const SpeechModel = {
-        Auto: "auto",
-        Mars81ProBeta: "mars-8.1-pro-beta",
         Mars81FlashBeta: "mars-8.1-flash-beta",
-        Mars8: "mars-8",
-        Mars8Flash: "mars-8-flash",
-        Mars8Instruct: "mars-8-instruct",
-        Mars7: "mars-7",
-        Mars6: "mars-6",
+        Mars81ProBeta: "mars-8.1-pro-beta",
+        MarsXInstruct: "mars-x-instruct",
+        Mars81FlashReader: "mars-8.1-flash-reader",
         MarsPro: "mars-pro",
-        MarsFlash: "mars-flash",
         MarsInstruct: "mars-instruct",
+        MarsXBInstruct: "mars-x.b-instruct",
+        Mars81Flash: "mars-81-flash",
+        Mars81: "mars-81",
+        /** Workspace-gated preview model. Requires `allow_mars_omni` to be enabled for the workspace. */
+        MarsOmni: "mars-omni",
+        /** @deprecated Use `Mars81FlashBeta` (`"mars-8.1-flash-beta"`) instead. */
+        MarsFlash: "mars-flash",
+        /** @deprecated No longer accepted by the streaming TTS API (returns HTTP 422). */
+        Auto: "auto",
+        /** @deprecated No longer accepted by the streaming TTS API (returns HTTP 422). */
+        Mars8: "mars-8",
+        /** @deprecated No longer accepted by the streaming TTS API (returns HTTP 422). */
+        Mars8Flash: "mars-8-flash",
+        /** @deprecated No longer accepted by the streaming TTS API (returns HTTP 422). */
+        Mars8Instruct: "mars-8-instruct",
+        /** @deprecated No longer accepted by the streaming TTS API (returns HTTP 422). */
+        Mars7: "mars-7",
+        /** @deprecated No longer accepted by the streaming TTS API (returns HTTP 422). */
+        Mars6: "mars-6",
     } as const;
     export type SpeechModel = (typeof SpeechModel)[keyof typeof SpeechModel];
 }
