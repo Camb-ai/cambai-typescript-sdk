@@ -3,22 +3,22 @@ import { CambApi, CambClient } from "../dist/index.js";
 const { SpeechModel, Language } = CambApi.CreateStreamTtsRequestPayload;
 
 const validTtsModels: CambApi.CreateStreamTtsRequestPayload.SpeechModel[] = [
+    SpeechModel.MarsXInstruct,
     SpeechModel.Mars81Flash,
     SpeechModel.Mars81Pro,
-    SpeechModel.MarsXInstruct,
-    SpeechModel.MarsPro,
     SpeechModel.MarsXBInstruct,
     SpeechModel.Mars81,
     SpeechModel.MarsOmni,
+    SpeechModel.MarsPro,
     SpeechModel.MarsInstruct,
     SpeechModel.MarsFlash,
+    "mars-x-instruct",
     "mars-8.1-flash",
     "mars-8.1-pro",
-    "mars-x-instruct",
-    "mars-pro",
     "mars-x.b-instruct",
     "mars-81",
     "mars-omni",
+    "mars-pro",
     "mars-instruct",
     "mars-flash",
 ];

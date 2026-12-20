@@ -41,7 +41,7 @@ async function main() {
         const requestPayload = {
             text: 'Hello World and my dear friends',
             language: CambApi.CreateStreamTtsRequestPayload.Language.EnUs,
-            speech_model: CambApi.CreateStreamTtsRequestPayload.SpeechModel.MarsPro,
+            speech_model: CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash,
             voice_id: 1, // Required but ignored when using custom hosting provider
             additional_body_parameters: {
                 reference_audio: referenceAudio,

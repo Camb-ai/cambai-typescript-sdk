@@ -16,7 +16,7 @@ The official TypeScript SDK for interacting with Camb AI's powerful voice and au
 
 ## ✨ Features
 
-- **Expressive Text-to-Speech**: Convert text into natural-sounding speech using MARS 8.1, MARS-X, and MARS 8 models across a wide range of voices and languages.
+- **Expressive Text-to-Speech**: Convert text into natural-sounding speech using MARS-X and MARS 8.1 models across a wide range of voices and languages.
 - **End-to-End & Agentic Dubbing**: Dub your videos into multiple languages with voice cloning, custom SRT scripts, and prompt-directed agentic dubbing!
 - **Generative Voices**: Create entirely new, unique voices from text prompts and descriptions.
 - **Soundscapes from Text**: Generate ambient audio and sound effects from textual descriptions.
@@ -58,10 +58,10 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Model Name | Sample Rate | Locales | Description |
 | :--------- | :---------- | :------ | :---------- |
+| **`mars-x-instruct`** | **24 kHz** | **145** | **(Recommended for most expressive outputs)** Latest instruction-guided model supporting `user_instructions` and inline expressive tags for style, tone, and delivery control. |
 | **`mars-8.1-flash`** | **48 kHz** | **314** | Recommended low-latency Flash model (fastest MARS 8.1; inline CMU phonemes & non-verbal tags). |
-| **`mars-8.1-pro`** | **48 kHz** | **314** | High-fidelity Pro model (best overall quality, expressiveness, and widest accent coverage; inline CMU phonemes & non-verbal tags). |
-| **`mars-x-instruct`** | **24 kHz** | **145** | Latest instruction-guided model supporting `user_instructions` for style, tone, and delivery control. |
-| **`mars-pro`** | **48 kHz** | **33** | Production GA MARS 8 model for long-form content and dubbing (API default when `speech_model` is omitted). |
+| **`mars-8.1-pro`** | **48 kHz** | **314** | High-fidelity Pro model with widest language and accent coverage (inline CMU phonemes & non-verbal tags). |
+| **`mars-pro`** *(Deprecated)* | **48 kHz** | **33** | Deprecated — use `mars-8.1-pro` instead. Legacy MARS 8 model retained for backward compatibility (still the server default when `speech_model` is omitted). |
 | **`mars-instruct`** *(Deprecated)* | **22.05 kHz** | **145** | Deprecated — use `mars-x-instruct` instead. Legacy MARS 8 instruct model retained for backward compatibility. |
 | **`mars-flash`** *(Deprecated)* | **22.05 kHz** (up to 48 kHz) | **33** | Deprecated — use `mars-8.1-flash` instead. Legacy low-latency MARS 8 model retained for backward compatibility. |
 
@@ -71,10 +71,10 @@ Convert text into spoken audio using one of Camb AI's high-quality voices.
 
 | Option | Description |
 | :----- | :---------- |
-| `text` | Text to synthesize. Supports inline CMU English phonemes and non-verbal tags (`[laughter]`, `[sigh]`) on MARS 8.1 models. |
+| `text` | Text to synthesize. Supports inline expressive tags on `mars-x-instruct` (and deprecated `mars-instruct`) and inline CMU English phonemes / non-verbal tags (`[laughter]`, `[sigh]`) on MARS 8.1 models. |
 | `language` | BCP-47 locale such as `CambApi.CreateStreamTtsRequestPayload.Language.EnUs` (`"en-us"`). |
 | `voice_id` | Voice profile ID from `client.voiceCloning.listVoices()`. |
-| `speech_model` | Model to use: `mars-8.1-flash` (recommended), `mars-8.1-pro`, `mars-x-instruct`, or `mars-pro` (API default when omitted). Legacy `mars-instruct` and `mars-flash` are deprecated. |
+| `speech_model` | Model to use: `mars-x-instruct` (recommended for most expressive outputs), `mars-8.1-flash` (recommended for low latency), or `mars-8.1-pro`. Legacy `mars-pro` (still the server default when omitted), `mars-instruct`, and `mars-flash` are deprecated. |
 | `user_instructions` | Adds style, tone, pronunciation, or delivery guidance for the request. Supported with `mars-x-instruct` (and deprecated `mars-instruct`). |
 | `output_configuration` | Output settings such as audio `format`, `duration`, and `apply_enhancement`. |
 | `voice_settings` | Voice behavior controls such as `enhance_reference_audio_quality`, `maintain_source_accent`, and `apply_ref_loudness_norm`. |
@@ -107,7 +107,7 @@ const response = await client.textToSpeech.tts({
   voice_id: 20303, // Example voice ID, get from client.voiceCloning.listVoices()
   language: CambApi.CreateStreamTtsRequestPayload.Language.EnUs,
   speech_model:
-    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash, // options: mars-8.1-flash, mars-8.1-pro, mars-x-instruct, mars-pro
+    CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash, // options: mars-x-instruct, mars-8.1-flash, mars-8.1-pro
   output_configuration: {
     format: "wav",
   },
@@ -154,7 +154,40 @@ for (const voice of voices.slice(0, 5)) {
 
 ### 2. End-to-End Dubbing
 
-Dub videos into different languages with voice cloning and translation capabilities. Optionally pass `speech_model` to select a specific TTS model (supported in both standard and agentic modes).
+Dub videos into different languages with voice cloning and translation capabilities. Optionally pass `speech_model` to select a specific TTS model (supported in both agentic and standard modes).
+
+#### Agentic dubbing
+
+Pass `mode: "agentic"` to let the dubbing agent translate, voice, review its takes
+and render. `prompt` adds direction without replacing the target language, and
+optional `speech_model` selects the synthesis model:
+
+```javascript
+const created = await client.dub.endToEndDubbing({
+  video_url: "your_accessible_video_url",
+  source_language: CambApi.Languages.EN_US,
+  target_languages: [54],
+  mode: "agentic",
+  prompt: "Keep the tone formal. Preserve names.",
+  // Optional: speech_model: CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Pro,
+});
+```
+
+Provide `target_language` or `target_languages`; the API returns HTTP 400 if both
+are missing in agentic mode. All other existing options keep their meaning.
+Omitting `mode` or passing `"standard"` keeps the existing pipeline. `prompt` is
+ignored in standard mode. Omitted `mode`, `prompt`, and `speech_model` are not sent.
+
+The response still contains `task_id`, with an `agent_` prefix for agentic work.
+Poll `client.dub.getEndToEndDubbingStatus({ task_id: created.task_id })` until
+`SUCCESS` or `ERROR`. Agentic dubs can take minutes even for short clips. `run_id`
+appears after run creation; fetch `client.dub.getDubbedRunInfo({ run_id: status.run_id })`
+only on success. An error's `message` can be an object containing `side`, `detail`
+and `agent` status, rather than a string. See
+[agentic-dubbing.js](examples/agentic-dubbing.js) for the complete create, poll and
+result flow.
+
+#### Standard dubbing
 
 ```javascript
 import { CambClient, CambApi } from "@camb-ai/sdk";
@@ -189,36 +222,6 @@ while (true) {
   await new Promise((resolve) => setTimeout(resolve, 5000));
 }
 ```
-
-#### Agentic dubbing
-
-Pass `mode: "agentic"` to let the dubbing agent translate, voice, review its takes
-and render. `prompt` adds direction without replacing the target language, and
-optional `speech_model` selects the synthesis model:
-
-```javascript
-const created = await client.dub.endToEndDubbing({
-  video_url: "your_accessible_video_url",
-  source_language: CambApi.Languages.EN_US,
-  target_languages: [54],
-  mode: "agentic",
-  prompt: "Keep the tone formal. Preserve names.",
-});
-```
-
-Provide `target_language` or `target_languages`; the API returns HTTP 400 if both
-are missing in agentic mode. All other existing options keep their meaning.
-Omitting `mode` or passing `"standard"` keeps the existing pipeline. `prompt` is
-ignored in standard mode. Omitted `mode`, `prompt`, and `speech_model` are not sent.
-
-The response still contains `task_id`, with an `agent_` prefix for agentic work.
-Poll `client.dub.getEndToEndDubbingStatus({ task_id: created.task_id })` until
-`SUCCESS` or `ERROR`. Agentic dubs can take minutes even for short clips. `run_id`
-appears after run creation; fetch `client.dub.getDubbedRunInfo({ run_id: status.run_id })`
-only on success. An error's `message` can be an object containing `side`, `detail`
-and `agent` status, rather than a string. See
-[agentic-dubbing.js](examples/agentic-dubbing.js) for the complete create, poll and
-result flow.
 
 #### Use your own SRT transcript or translation
 
@@ -330,48 +333,7 @@ if (taskId) {
 }
 ```
 
-### 5. Transcription & Subtitles
-
-Use transcription when you need a source-language transcript. Use subtitles
-when you also need translated subtitle output. Subtitle create requires a
-publicly accessible `media_url` (JSON body; file upload is not supported).
-Both support formatted TXT, SRT, and VTT exports.
-
-```javascript
-const transcription = await client.transcription.createTranscription({
-  language: CambApi.Languages.EN_US,
-  media_url: "your_accessible_media_url",
-  formatting_options: {
-    max_segment_duration_in_seconds: 7,
-    min_segment_duration_in_seconds: 1,
-    max_characters_in_segment: 42,
-  },
-});
-
-const transcript = await client.transcription.getTranscriptionResult({
-  run_id: 123,
-  format_type: CambApi.TranscriptFileFormat.Srt,
-  data_type: CambApi.TranscriptDataType.RawData,
-});
-
-const subtitleTask = await client.subtitles.createSubtitle({
-  source_language: CambApi.Languages.EN_US,
-  target_languages: [CambApi.Languages.ES_ES],
-  media_url: "your_accessible_media_url",
-});
-
-const subtitles = await client.subtitles.getSubtitleResultForLanguage({
-  run_id: 123,
-  language: CambApi.Languages.ES_ES,
-  format_type: CambApi.TranscriptFileFormat.Vtt,
-  data_type: CambApi.TranscriptDataType.RawData,
-});
-```
-
-See [`examples/transcription.js`](examples/transcription.js) and
-[`examples/subtitles.js`](examples/subtitles.js) for complete polling examples.
-
-### 6. Live Transcription (Streaming WebSocket)
+### 5. Live Transcription (Streaming WebSocket)
 
 Stream audio over a single WebSocket and receive cumulative interim
 transcripts, word-level timing, and typed events. The session ships a
@@ -429,7 +391,7 @@ For the full event catalog (`Ready`, `Results`, `Final`, `Error`,
 [Live Transcription tutorial](https://docs.camb.ai/tutorials/live-transcription-with-sdk)
 and [SDK guide](https://docs.camb.ai/sdk-guides/live-transcription).
 
-### 7. Realtime Speech-to-Speech Translation (Streaming WebSocket)
+### 6. Realtime Speech-to-Speech Translation (Streaming WebSocket)
 
 Speak (or stream a file) in one language and receive the translation as live
 text and synthesized speech over a single WebSocket. Audio is PCM16 mono at
@@ -502,7 +464,7 @@ list and configuration, see the
 [Realtime Speech Translation tutorial](https://docs.camb.ai/tutorials/realtime-translation-with-sdk)
 and the [WebSocket API reference](https://docs.camb.ai/api-reference/websockets/realtime).
 
-### 8. Image Translation
+### 7. Image Translation
 
 Localize images and PDFs into any language, then fine-tune individual text regions.
 
@@ -560,7 +522,7 @@ const exported = await client.imageTranslation.exportImageTranslation({
 
 See [`examples/image-translation.js`](examples/image-translation.js) for a complete example.
 
-### 9. Video Personalization
+### 8. Video Personalization
 
 Re-tell a video for a specific audience: the same facts, speakers and timing, phrased for the people you name in the prompt.
 
@@ -596,10 +558,10 @@ The Camb AI SDK offers a wide range of capabilities beyond these examples, inclu
 - Voice Cloning
 - Translated TTS
 - Audio Dubbing
-- Transcription (async file/URL jobs)
+- [Transcription](https://docs.camb.ai/tutorials/transcription-with-sdk) & [Subtitles](https://docs.camb.ai/tutorials/subtitles-with-sdk) (async file/URL jobs with TXT, SRT, and VTT exports)
 - Image Translation (async file/URL jobs)
-- Live Transcription (streaming WebSocket — see Example 6 above)
-- Realtime Speech-to-Speech Translation (streaming WebSocket — see Example 7 above)
+- Live Transcription (streaming WebSocket — see Example 5 above)
+- Realtime Speech-to-Speech Translation (streaming WebSocket — see Example 6 above)
 - And more!
 
 Please refer to the [Official Camb AI API Documentation](https://docs.camb.ai) for a comprehensive list of features and advanced usage patterns.

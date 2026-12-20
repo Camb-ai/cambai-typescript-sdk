@@ -36,13 +36,13 @@ function mockBinaryClient() {
 
 test("SpeechModel exposes all canonical backend-accepted models in order", () => {
     const expectedActiveAndDeprecated = [
+        ["MarsXInstruct", "mars-x-instruct"],
         ["Mars81Flash", "mars-8.1-flash"],
         ["Mars81Pro", "mars-8.1-pro"],
-        ["MarsXInstruct", "mars-x-instruct"],
-        ["MarsPro", "mars-pro"],
         ["MarsXBInstruct", "mars-x.b-instruct"],
         ["Mars81", "mars-81"],
         ["MarsOmni", "mars-omni"],
+        ["MarsPro", "mars-pro"],
         ["MarsInstruct", "mars-instruct"],
         ["MarsFlash", "mars-flash"],
     ];
@@ -51,8 +51,8 @@ test("SpeechModel exposes all canonical backend-accepted models in order", () =>
         assert.equal(SpeechModel[key], value);
     }
 
-    // Canonical order: active public models first, secondary/gated next, deprecated MarsInstruct
-    // and MarsFlash after, and legacy compatibility keys at the very end.
+    // Canonical order: active public models first (MarsXInstruct on top), secondary/gated next,
+    // deprecated MarsPro, MarsInstruct, and MarsFlash after, and legacy 422 keys at the very end.
     const entries = Object.entries(SpeechModel);
     assert.deepEqual(entries.slice(0, expectedActiveAndDeprecated.length), expectedActiveAndDeprecated);
     assert.deepEqual(
@@ -77,13 +77,13 @@ test("SpeechModel excludes beta and reader variants", () => {
 });
 
 for (const speechModel of [
+    SpeechModel.MarsXInstruct,
     SpeechModel.Mars81Flash,
     SpeechModel.Mars81Pro,
-    SpeechModel.MarsXInstruct,
-    SpeechModel.MarsPro,
     SpeechModel.MarsXBInstruct,
     SpeechModel.Mars81,
     SpeechModel.MarsOmni,
+    SpeechModel.MarsPro,
     SpeechModel.MarsInstruct,
     SpeechModel.MarsFlash,
 ]) {

@@ -14,7 +14,7 @@ export interface CreateStreamTtsRequestPayload {
     text: string;
     language: CreateStreamTtsRequestPayload.Language;
     voice_id: number;
-    /** Speech model to use (defaults to `"mars-pro"` on the server; `"mars-8.1-flash"` is recommended for low latency). */
+    /** Speech model to use (defaults to `"mars-pro"` on the server; `"mars-x-instruct"` is recommended for most expressive outputs and `"mars-8.1-flash"` for low latency). */
     speech_model?: CreateStreamTtsRequestPayload.SpeechModel;
     /** Style, tone, pronunciation, or delivery guidance. Supported with `mars-x-instruct` (and deprecated `mars-instruct`). */
     user_instructions?: string | null;
@@ -91,14 +91,16 @@ export namespace CreateStreamTtsRequestPayload {
     } as const;
     export type Language = (typeof Language)[keyof typeof Language];
     export const SpeechModel = {
+        /** Recommended for most expressive outputs. */
+        MarsXInstruct: "mars-x-instruct",
         Mars81Flash: "mars-8.1-flash",
         Mars81Pro: "mars-8.1-pro",
-        MarsXInstruct: "mars-x-instruct",
-        MarsPro: "mars-pro",
         MarsXBInstruct: "mars-x.b-instruct",
         Mars81: "mars-81",
         /** Workspace-gated preview (requires workspace access). */
         MarsOmni: "mars-omni",
+        /** @deprecated Use Mars81Pro ("mars-8.1-pro") instead. */
+        MarsPro: "mars-pro",
         /** @deprecated Use MarsXInstruct ("mars-x-instruct") instead. */
         MarsInstruct: "mars-instruct",
         /** @deprecated Use Mars81Flash ("mars-8.1-flash") instead. */
