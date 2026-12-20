@@ -3,7 +3,8 @@
 /**
  * Advanced options for controlling the TTS inference process.
  *
- * These options are only supported for the MARS-8 family of speech models.
+ * These options are supported for MARS 8, MARS 8.1, and MARS-X speech models
+ * (not supported for `mars-omni`).
  *
  * Attributes:
  *     stability: A value between 0.0 and 1.0 that controls the stability of

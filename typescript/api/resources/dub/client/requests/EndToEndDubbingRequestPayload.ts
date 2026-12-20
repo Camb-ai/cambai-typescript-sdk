@@ -32,4 +32,6 @@ export interface EndToEndDubbingRequestPayload {
     mode?: "standard" | "agentic";
     /** Additional direction for agentic dubbing; ignored in standard mode. */
     prompt?: string;
+    /** Optional speech synthesis model to use for dubbing (supported in both standard and agentic modes). */
+    speech_model?: CambApi.CreateStreamTtsRequestPayload.SpeechModel | null;
 }

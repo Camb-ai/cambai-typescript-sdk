@@ -21,12 +21,12 @@ async function main() {
         console.log(`>>> Found ${voices.length} total voices\n`);
 
         // Generate speech
-        console.log('Generating speech with MARS Pro model...');
+        console.log('Generating speech with MARS 8.1 Flash model...');
         const response = await client.textToSpeech.tts({
-            text: 'Hello from Camb AI! This is a demonstration of our advanced text-to-speech technology using the MARS Pro model.',
+            text: 'Hello from Camb AI! This is a demonstration of our advanced text-to-speech technology using the MARS 8.1 Flash model.',
             voice_id: voiceId,
             language: CambApi.CreateStreamTtsRequestPayload.Language.EnUs,
-            speech_model: CambApi.CreateStreamTtsRequestPayload.SpeechModel.MarsPro,
+            speech_model: CambApi.CreateStreamTtsRequestPayload.SpeechModel.Mars81Flash,
             output_configuration: {
                 format: 'wav'
             }

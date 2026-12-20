@@ -9,13 +9,13 @@ import * as fs from 'node:fs';
  * 
  * @example
  * ```typescript
- * import { CambApiClient, saveStreamToFile } from '@camb-ai/sdk';
+ * import { CambClient, saveStreamToFile } from '@camb-ai/sdk';
  * 
- * const client = new CambApiClient({ apiKey: 'YOUR_API_KEY' });
+ * const client = new CambClient({ apiKey: 'YOUR_API_KEY' });
  * const response = await client.textToSpeech.tts({
  *   text: 'Hello world',
  *   language: 'en-us',
- *   speech_model: 'mars-pro',
+ *   speech_model: 'mars-8.1-flash',
  *   voice_id: 20303
  * });
  * 
