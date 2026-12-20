@@ -28,4 +28,8 @@ export interface EndToEndDubbingRequestPayload {
     source_transcript?: CambApi.DubSRTInput | null;
     /** Translated SRT contents, at most one per requested target language. */
     target_transcripts?: CambApi.DubTargetSRTInput[] | null;
+    /** Omit or use `standard` for the existing pipeline. `agentic` requires a target language. */
+    mode?: "standard" | "agentic";
+    /** Additional direction for agentic dubbing; ignored in standard mode. */
+    prompt?: string;
 }
