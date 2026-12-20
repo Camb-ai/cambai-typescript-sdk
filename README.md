@@ -333,7 +333,48 @@ if (taskId) {
 }
 ```
 
-### 5. Live Transcription (Streaming WebSocket)
+### 5. Transcription & Subtitles
+
+Use transcription when you need a source-language transcript. Use subtitles
+when you also need translated subtitle output. Subtitle create requires a
+publicly accessible `media_url` (JSON body; file upload is not supported).
+Both support formatted TXT, SRT, and VTT exports.
+
+```javascript
+const transcription = await client.transcription.createTranscription({
+  language: CambApi.Languages.EN_US,
+  media_url: "your_accessible_media_url",
+  formatting_options: {
+    max_segment_duration_in_seconds: 7,
+    min_segment_duration_in_seconds: 1,
+    max_characters_in_segment: 42,
+  },
+});
+
+const transcript = await client.transcription.getTranscriptionResult({
+  run_id: 123,
+  format_type: CambApi.TranscriptFileFormat.Srt,
+  data_type: CambApi.TranscriptDataType.RawData,
+});
+
+const subtitleTask = await client.subtitles.createSubtitle({
+  source_language: CambApi.Languages.EN_US,
+  target_languages: [CambApi.Languages.ES_ES],
+  media_url: "your_accessible_media_url",
+});
+
+const subtitles = await client.subtitles.getSubtitleResultForLanguage({
+  run_id: 123,
+  language: CambApi.Languages.ES_ES,
+  format_type: CambApi.TranscriptFileFormat.Vtt,
+  data_type: CambApi.TranscriptDataType.RawData,
+});
+```
+
+See [`examples/transcription.js`](examples/transcription.js) and
+[`examples/subtitles.js`](examples/subtitles.js) for complete polling examples.
+
+### 6. Live Transcription (Streaming WebSocket)
 
 Stream audio over a single WebSocket and receive cumulative interim
 transcripts, word-level timing, and typed events. The session ships a
@@ -391,7 +432,7 @@ For the full event catalog (`Ready`, `Results`, `Final`, `Error`,
 [Live Transcription tutorial](https://docs.camb.ai/tutorials/live-transcription-with-sdk)
 and [SDK guide](https://docs.camb.ai/sdk-guides/live-transcription).
 
-### 6. Realtime Speech-to-Speech Translation (Streaming WebSocket)
+### 7. Realtime Speech-to-Speech Translation (Streaming WebSocket)
 
 Speak (or stream a file) in one language and receive the translation as live
 text and synthesized speech over a single WebSocket. Audio is PCM16 mono at
@@ -464,7 +505,7 @@ list and configuration, see the
 [Realtime Speech Translation tutorial](https://docs.camb.ai/tutorials/realtime-translation-with-sdk)
 and the [WebSocket API reference](https://docs.camb.ai/api-reference/websockets/realtime).
 
-### 7. Image Translation
+### 8. Image Translation
 
 Localize images and PDFs into any language, then fine-tune individual text regions.
 
@@ -522,7 +563,7 @@ const exported = await client.imageTranslation.exportImageTranslation({
 
 See [`examples/image-translation.js`](examples/image-translation.js) for a complete example.
 
-### 8. Video Personalization
+### 9. Video Personalization
 
 Re-tell a video for a specific audience: the same facts, speakers and timing, phrased for the people you name in the prompt.
 
@@ -558,10 +599,10 @@ The Camb AI SDK offers a wide range of capabilities beyond these examples, inclu
 - Voice Cloning
 - Translated TTS
 - Audio Dubbing
-- [Transcription](https://docs.camb.ai/tutorials/transcription-with-sdk) & [Subtitles](https://docs.camb.ai/tutorials/subtitles-with-sdk) (async file/URL jobs with TXT, SRT, and VTT exports)
+- [Transcription](https://docs.camb.ai/tutorials/transcription-with-sdk) & [Subtitles](https://docs.camb.ai/tutorials/subtitles-with-sdk) (async file/URL jobs with TXT, SRT, and VTT exports — see Example 5 above)
 - Image Translation (async file/URL jobs)
-- Live Transcription (streaming WebSocket — see Example 5 above)
-- Realtime Speech-to-Speech Translation (streaming WebSocket — see Example 6 above)
+- Live Transcription (streaming WebSocket — see Example 6 above)
+- Realtime Speech-to-Speech Translation (streaming WebSocket — see Example 7 above)
 - And more!
 
 Please refer to the [Official Camb AI API Documentation](https://docs.camb.ai) for a comprehensive list of features and advanced usage patterns.
